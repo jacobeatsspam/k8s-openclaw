@@ -18,6 +18,7 @@ RUN set -exuo pipefail \
 	&& curl -SLo /usr/local/bin/tea https://gitea.com/gitea/tea/releases/download/v0.15.1/tea-0.15.1-linux-amd64 \
 	&& chmod 755 /usr/local/bin/tea
 
+ARG RTK_VERSION=1.3.0
 RUN set -exuo pipefail \
 	&& arch="$(dpkg --print-architecture)" \
 	&& case "$arch" in \
@@ -28,8 +29,8 @@ RUN set -exuo pipefail \
 	&& tmpdir="$(mktemp -d)" \
 	&& cd "$tmpdir" \
 	&& rtk_asset="rtk-${rtk_target}.tar.gz" \
-	&& curl -fsSLO "https://github.com/rtk-ai/rtk/releases/download/v0.44.1/${rtk_asset}" \
-	&& curl -fsSLO "https://github.com/rtk-ai/rtk/releases/download/v0.44.1/checksums.txt" \
+	&& curl -fsSLO "https://github.com/rtk-ai/rtk/releases/download/v${RTK_VERSION}/${rtk_asset}" \
+	&& curl -fsSLO "https://github.com/rtk-ai/rtk/releases/download/v${RTK_VERSION}/checksums.txt" \
 	&& grep "  ${rtk_asset}$" checksums.txt | sha256sum -c - \
 	&& tar -xzf "$rtk_asset" rtk \
 	&& install -m 0755 rtk /usr/local/bin/rtk \
@@ -128,11 +129,11 @@ WORKDIR /app
 
 RUN set -exuo pipefail \
 	&& tmpdir="$(mktemp -d)" \
-	&& curl -fsSL "https://codeload.github.com/rtk-ai/rtk/tar.gz/refs/tags/v0.44.1" -o "$tmpdir/rtk.tar.gz" \
+	&& curl -fsSL "https://codeload.github.com/rtk-ai/rtk/tar.gz/refs/tags/v${RTK_VERSION}" -o "$tmpdir/rtk.tar.gz" \
 	&& tar -xzf "$tmpdir/rtk.tar.gz" -C "$tmpdir" \
-	&& cp -r "$tmpdir/rtk-0.44.1/openclaw" /app/extensions/rtk-rewrite \
+	&& cp -r "$tmpdir/rtk-${RTK_VERSION}/openclaw" /app/extensions/rtk-rewrite \
 	&& cp -r /app/extensions/rtk-rewrite /app/dist/extensions/rtk-rewrite \
-	&& jq '.main="index.js" | .openclaw.extensions=["./index.js"]' "$tmpdir/rtk-0.44.1/openclaw/package.json" > /app/dist/extensions/rtk-rewrite/package.json \
+	&& jq '.main="index.js" | .openclaw.extensions=["./index.js"]' /app/extensions/rtk-rewrite/package.json > /app/dist/extensions/rtk-rewrite/package.json \
 	&& bun build /app/dist/extensions/rtk-rewrite/index.ts --target=node --outfile=/app/dist/extensions/rtk-rewrite/index.js \
 	&& rm /app/dist/extensions/rtk-rewrite/index.ts \
 	&& rm -rf "$tmpdir"
