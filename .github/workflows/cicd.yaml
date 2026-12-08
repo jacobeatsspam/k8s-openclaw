@@ -76,10 +76,10 @@ jobs:
           targets: docker-openclaw
           push: false
           set: &cache |
-            openclaw-upstream.cache-from=type=gha,scope=openclaw-upstream-amd64
-            openclaw-upstream.cache-to=type=gha,mode=max,scope=openclaw-upstream-amd64
-            docker-openclaw.cache-from=type=gha,scope=docker-openclaw-amd64
-            docker-openclaw.cache-to=type=gha,mode=max,scope=docker-openclaw-amd64
+            openclaw-upstream.cache-from=type=gha,scope=openclaw-upstream-amd64-v2
+            openclaw-upstream.cache-to=type=gha,mode=max,scope=openclaw-upstream-amd64-v2,ignore-error=true
+            docker-openclaw.cache-from=type=gha,scope=docker-openclaw-amd64-v2
+            docker-openclaw.cache-to=type=gha,mode=max,scope=docker-openclaw-amd64-v2,ignore-error=true
 
   publish:
     name: Publish image and chart
